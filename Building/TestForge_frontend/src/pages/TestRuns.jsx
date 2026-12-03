@@ -11,11 +11,29 @@ export default function TestRuns() {
     api.getTestRuns().then(setRuns);
   }, []);
 
+  const handleRunDemo = async () => {
+    const run = await api.startRun('test-login-demo', true);
+    navigate(`/test-runs/${run.id}`);
+  };
+
+  const handleRunInsta = async () => {
+    const run = await api.startRun('test-insta-login', true);
+    navigate(`/test-runs/${run.id}`);
+  };
+
   return (
     <>
       <header className="topbar">
         <div className="title-area">
           <h1>Test Runs</h1>
+        </div>
+        <div className="toolbar">
+          <button className="outline-btn" onClick={handleRunDemo}>
+            <Play size={16} /> Run Demo Login Test
+          </button>
+          <button className="run-btn" onClick={handleRunInsta}>
+            <Play size={16} fill="currentColor" /> Run Instagram Login Test
+          </button>
         </div>
       </header>
       <section className="workspace" style={{ padding: '30px', display: 'flex', flexDirection: 'column', gap: '20px', overflow: 'auto' }}>

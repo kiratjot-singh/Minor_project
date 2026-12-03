@@ -32,8 +32,8 @@ export default function Sidebar() {
       <div className="sidebar-bottom">
         <button className="icon-button"><CircleHelp size={18}/></button>
         <div className="profile">
-          <div className="avatar">AS</div>
-          <div><strong>Ananya Singh</strong><small>QA Engineer</small></div>
+          <div className="avatar">TU</div>
+          <div><strong>Test User</strong><small>QA Engineer</small></div>
         </div>
       </div>
     </aside>

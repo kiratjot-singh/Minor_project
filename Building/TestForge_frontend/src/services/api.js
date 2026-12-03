@@ -1,14 +1,51 @@
-import { mockTests, mockTestRuns, mockHistory, mockSteps } from '../data/mockData';
+export const API_BASE = 'http://localhost:8000';
 
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+async function fetchJson(path, options) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  if (!res.ok) {
+    throw new Error(`API error ${res.status}`);
+  }
+  return res.json();
+}
 
 export const api = {
-  async getTests() { await delay(400); return mockTests; },
-  async getTest(id) { await delay(300); return mockTests.find(t => t.id === id); },
-  async getTestRuns() { await delay(400); return mockTestRuns; },
-  async getTestRun(id) { await delay(300); return mockTestRuns.find(r => r.id === id); },
-  async getHistory() { await delay(400); return mockHistory; },
-  async getReports() { await delay(400); return mockHistory; }, 
-  async getReport(id) { await delay(300); return mockHistory.find(h => h.id === id); },
-  async getSteps() { await delay(200); return mockSteps; }
+  async getTests() {
+    return await fetchJson('/api/tests');
+  },
+  async getTest(id) {
+    return await fetchJson(`/api/tests/${id}`);
+  },
+  async createTest(payload) {
+    return await fetchJson('/api/tests', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async startRun(testId, headless = true) {
+    return await fetchJson('/api/runs', {
+      method: 'POST',
+      body: JSON.stringify({ testId, headless }),
+    });
+  },
+  async getTestRuns() {
+    return await fetchJson('/api/runs');
+  },
+  async getTestRun(id) {
+    return await fetchJson(`/api/runs/${id}`);
+  },
+  async getHistory() {
+    return await fetchJson('/api/reports');
+  },
+  async getReports() {
+    return await fetchJson('/api/reports');
+  },
+  async getReport(id) {
+    return await fetchJson(`/api/reports/${id}`);
+  },
+  async getSteps() {
+    return [];
+  },
 };

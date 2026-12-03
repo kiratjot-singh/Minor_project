@@ -1,13 +1,20 @@
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
+import numpy as np
+import matplotlib.pyplot as plt
 
-options = Options()
-options.add_argument("--headless=new")
+# Generate uniform random variables
+U = np.random.uniform(0, 1, 100000)
 
-driver = webdriver.Chrome(options=options)
+# Apply inverse CDF
+X = np.sqrt(U)
 
-driver.get("https://www.google.com/")
+# Plot histogram
+plt.hist(X, bins=50, density=True, alpha=0.7)
 
-print(driver.title)
+# Theoretical PDF
+x = np.linspace(0, 1, 100)
+plt.plot(x, 2*x, linewidth=2)
 
-driver.quit()
+plt.xlabel("X")
+plt.ylabel("Density")
+plt.title("Custom Distribution using Uniform Universality")
+plt.show()

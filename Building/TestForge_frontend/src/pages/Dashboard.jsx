@@ -6,10 +6,20 @@ import { api } from '../services/api';
 export default function Dashboard() {
   const navigate = useNavigate();
   const [runs, setRuns] = useState([]);
+  const [tests, setTests] = useState([]);
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    api.getTestRuns().then(setRuns);
+    api.getTestRuns().then(setRuns).catch(() => {});
+    api.getTests().then(setTests).catch(() => {});
   }, []);
+
+  const passedCount = runs.filter((r) => r.status?.toLowerCase() === 'passed').length;
+  const failedCount = runs.filter((r) => r.status?.toLowerCase() === 'failed').length;
+  const runningCount = runs.filter((r) => ['running', 'queued'].includes(r.status?.toLowerCase())).length;
+  const filteredRuns = runs.filter((r) =>
+    (r.testName || '').toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <>
@@ -20,7 +30,7 @@ export default function Dashboard() {
         <div className="toolbar" style={{ gap: '15px' }}>
           <div className="input-wrap" style={{ width: '250px', height: '38px', borderRadius: '20px' }}>
             <Search size={16} />
-            <input placeholder="Search tests..." />
+            <input placeholder="Search tests..." value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <button className="icon-button"><Bell size={18}/></button>
           <button className="run-btn" onClick={() => navigate('/test-builder')} style={{ borderRadius: '20px' }}>
@@ -32,10 +42,10 @@ export default function Dashboard() {
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
           {[
-            { label: 'Total Tests', val: 24, icon: Activity, color: '#31654e' },
-            { label: 'Passed', val: 18, icon: CheckCircle, color: '#31654e' },
-            { label: 'Failed', val: 4, icon: XCircle, color: '#a94d46' },
-            { label: 'Running', val: 2, icon: Play, color: '#765e52' }
+            { label: 'Total Tests', val: tests.length, icon: Activity, color: '#31654e' },
+            { label: 'Passed', val: passedCount, icon: CheckCircle, color: '#31654e' },
+            { label: 'Failed', val: failedCount, icon: XCircle, color: '#a94d46' },
+            { label: 'Running', val: runningCount, icon: Play, color: '#765e52' }
           ].map((stat, i) => (
             <div key={i} style={{ background: '#fffefa', padding: '20px', borderRadius: '12px', border: '1px solid #ddd9cf', display: 'flex', alignItems: 'center', gap: '15px' }}>
               <div style={{ width: '45px', height: '45px', borderRadius: '10px', background: '#f7f5ef', display: 'grid', placeItems: 'center', color: stat.color }}>
@@ -66,24 +76,40 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {runs.map((run, i) => (
-                <tr key={run.id} style={{ borderTop: '1px solid #e6e2d8' }}>
-                  <td style={{ padding: '15px 20px', fontWeight: 600, color: '#27332f' }}>{run.testName}</td>
-                  <td style={{ padding: '15px 20px', color: '#65706b' }}>{run.browser}</td>
-                  <td style={{ padding: '15px 20px' }}>
-                    <span className={`save-state ${run.status === 'Passed' ? 'saved' : run.status === 'Failed' ? 'draft' : ''}`} style={{ background: run.status === 'Failed' ? '#f9e3e3' : run.status === 'Running' ? '#e8eef6' : '' }}>
-                      {run.status}
-                    </span>
-                  </td>
-                  <td style={{ padding: '15px 20px', color: '#65706b' }}>{run.duration}</td>
-                  <td style={{ padding: '15px 20px', color: '#65706b' }}>{run.startedAt}</td>
-                  <td style={{ padding: '15px 20px' }}>
-                    <button className="icon-button" style={{ height: 'auto', width: 'auto' }} onClick={() => navigate(`/test-runs/${run.id}`)}>
-                      <MoreVertical size={16} />
-                    </button>
+              {filteredRuns.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '20px', textAlign: 'center', color: '#7b827e' }}>
+                    No test runs yet. Click "+ Create New Test" to run one!
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredRuns.map((run) => (
+                  <tr key={run.id} style={{ borderTop: '1px solid #e6e2d8' }}>
+                    <td style={{ padding: '15px 20px', fontWeight: 600, color: '#27332f' }}>{run.testName}</td>
+                    <td style={{ padding: '15px 20px', color: '#65706b' }}>{run.browser || 'Chromium'}</td>
+                    <td style={{ padding: '15px 20px' }}>
+                      <span
+                        className={`save-state ${run.status?.toLowerCase() === 'passed' ? 'saved' : run.status?.toLowerCase() === 'failed' ? 'draft' : ''}`}
+                        style={{
+                          background: run.status?.toLowerCase() === 'failed' ? '#f9e3e3' : run.status?.toLowerCase() === 'running' ? '#e8eef6' : '',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {run.status}
+                      </span>
+                    </td>
+                    <td style={{ padding: '15px 20px', color: '#65706b' }}>{run.duration}</td>
+                    <td style={{ padding: '15px 20px', color: '#65706b' }}>
+                      {run.startedAt ? new Date(run.startedAt).toLocaleString() : '-'}
+                    </td>
+                    <td style={{ padding: '15px 20px' }}>
+                      <button className="icon-button" style={{ height: 'auto', width: 'auto' }} onClick={() => navigate(`/test-runs/${run.id}`)}>
+                        <MoreVertical size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
